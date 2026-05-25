@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<title>环华骑行曝光量预估 · 赵一疯 v2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #1f2330, #2c3243);
+    color: #e7e9ee; min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    font-size: 26px; margin: 0 0 6px; color: #fff;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  h1 .tag {
+    font-size: 12px; padding: 3px 10px; border-radius: 12px;
+    background: linear-gradient(135deg,#ff6b35,#f7931e); color: #fff;
+  }
+  h1 .real-tag {
+    font-size: 12px; padding: 3px 10px; border-radius: 12px;
+    background: #27ae60; color: #fff;
+  }
+  .sub { color: #9aa0b0; margin-bottom: 20px; font-size: 14px; }
+
+  .grid { display: grid; grid-template-columns: 380px 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #262b39; border-radius: 10px; padding: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+  .card h2 {
+    margin: 0 0 14px; font-size: 15px; color: #ffb454;
+    border-bottom: 1px solid #3a4254; padding-bottom: 8px;
+  }
+  .card h3 {
+    margin: 14px 0 10px; font-size: 13px; color: #cfd2db;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .field { margin-bottom: 12px; }
+  .field .row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 13px;
+  }
+  .field .row b { color: #ffb454; font-size: 14px; }
+  .field input[type="range"] {
+    width: 100%; accent-color: #ff6b35;
+  }
+  .field .hint { color: #7d8395; font-size: 11px; margin-top: 3px; }
+  .field .real-hint { color: #27ae60; font-size: 11px; margin-top: 3px; }
+
+  .scenario-tabs {
+    display: flex; gap: 6px; margin-bottom: 14px;
+  }
+  .scenario-tabs button {
+    flex: 1; padding: 7px 0; border: none; border-radius: 4px;
+    background: #2a3040; color: #cfd2db; cursor: pointer; font-size: 12px;
+  }
+  .scenario-tabs button.active {
+    background: linear-gradient(135deg,#ff6b35,#f7931e); color: #fff;
+  }
+
+  .big-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin-bottom: 16px;
+  }
+  .big-stat {
+    background: linear-gradient(135deg, #2a3040, #323849);
+    border-radius: 10px; padding: 14px; text-align: center;
+    border: 1px solid #3a4254;
+  }
+  .big-stat .lbl { font-size: 12px; color: #9aa0b0; margin-bottom: 4px; }
+  .big-stat .num { font-size: 24px; font-weight: 800; color: #ff6b35; }
+  .big-stat .unit { font-size: 11px; color: #7d8395; margin-top: 2px; }
+  .big-stat.primary .num { color: #ffb454; font-size: 28px; }
+
+  /* 100万视频条数特殊样式 */
+  .hit-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .hit-stat {
+    background: linear-gradient(135deg, #3a2818, #5c3a1a);
+    border-radius: 10px; padding: 12px; text-align: center;
+    border: 1px solid #ff6b35;
+  }
+  .hit-stat .lbl { font-size: 11px; color: #ffb454; margin-bottom: 4px; }
+  .hit-stat .num { font-size: 28px; font-weight: 800; color: #fff; }
+  .hit-stat .unit { font-size: 11px; color: #ffb454; margin-top: 2px; }
+
+  table {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+  }
+  table th, table td {
+    padding: 8px 10px; text-align: left;
+    border-bottom: 1px solid #3a4254;
+  }
+  table th { color: #9aa0b0; font-weight: 500; background: #1f2330; }
+  table td.num { text-align: right; font-family: monospace; color: #ffb454; }
+  table td.bar {
+    position: relative; padding-right: 110px;
+  }
+  table .bar-fill {
+    position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
+    height: 8px; border-radius: 4px;
+    background: linear-gradient(90deg, #ff6b35, #ffb454);
+  }
+
+  .footer-note {
+    margin-top: 18px; font-size: 12px; color: #7d8395;
+    padding: 12px 14px; background: #1f2330; border-radius: 6px;
+    border-left: 3px solid #ffb454; line-height: 1.6;
+  }
+  .real-data-banner {
+    background: rgba(39, 174, 96, 0.12); border: 1px solid #27ae60;
+    color: #fff; padding: 10px 14px; border-radius: 6px;
+    margin-bottom: 16px; font-size: 13px; display: flex; align-items: center; gap: 8px;
+  }
+  .real-data-banner b { color: #27ae60; }
+
+  .switch {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #2a3040; border-radius: 6px;
+    cursor: pointer; user-select: none; margin-bottom: 10px;
+  }
+  .switch input { accent-color: #ff6b35; }
+  .switch span { font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📊 环华骑行 · 全网曝光预估
+    <span class="tag">主播：赵一疯</span>
+    <span class="real-tag">✓ 真实数据 v2</span>
+  </h1>
+  <div class="sub">基于真实粉丝 4.2 万 + 小哈双账号联动 + 60 条短视频 + 36 场直播 · 不投流</div>
+
+  <div class="real-data-banner">
+    <span>✅</span>
+    <div>
+      <b>账号已核验：</b>赵一疯ノ备环华骑行 · 抖音号 z1926908480 ·
+      当前粉丝 <b>4.2 万</b> · 累计获赞 <b>42 万</b>（赞粉比 10:1）
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 左侧：参数控制 -->
+    <div class="card">
+      <h2>🎛️ 参数控制</h2>
+      <div class="scenario-tabs">
+        <button data-sc="conservative">保守档</button>
+        <button data-sc="neutral" class="active">中性档</button>
+        <button data-sc="optimistic">乐观档</button>
+      </div>
+
+      <h3>主播账号</h3>
+      <div class="field">
+        <div class="row"><span>赵一疯当前粉丝</span><b id="dyFansLbl">4.2 万</b></div>
+        <input type="range" id="dyFans" min="1" max="200" step="0.5" value="4.2" />
+        <div class="real-hint">✓ 当前真实值 4.2 万</div>
+      </div>
+      <div class="field">
+        <div class="row"><span>战役期末预期粉丝</span><b id="endFansLbl">40 万</b></div>
+        <input type="range" id="endFans" min="5" max="300" step="5" value="40" />
+        <div class="hint">136 天后预期粉丝量，影响后期视频播放</div>
+      </div>
+
+      <h3>品牌账号联动</h3>
+      <label class="switch">
+        <input type="checkbox" id="brandBoost" checked />
+        <span>开启品牌账号联动加成（小哈官方旗舰店 + 小哈智电）</span>
+      </label>
+      <div class="field">
+        <div class="row"><span>品牌账号转发覆盖率</span><b id="brandCoverLbl">90%</b></div>
+        <input type="range" id="brandCover" min="0" max="100" step="10" value="90" />
+        <div class="hint">每条主号视频被品牌账号转发的概率</div>
+      </div>
+
+      <h3>内容产出（合同保底）</h3>
+      <div class="field">
+        <div class="row"><span>短视频总条数</span><b id="videoCntLbl">60 条</b></div>
+        <input type="range" id="videoCnt" min="20" max="200" step="5" value="60" />
+        <div class="real-hint">✓ 合同保底 60 条</div>
+      </div>
+      <div class="field">
+        <div class="row"><span>直播总场次</span><b id="liveCntLbl">36 场</b></div>
+        <input type="range" id="liveCnt" min="10" max="100" step="2" value="36" />
+        <div class="real-hint">✓ 合同保底 36 场</div>
+      </div>
+      <div class="field">
+        <div class="row"><span>骑行总天数</span><b id="daysLbl">136 天</b></div>
+        <input type="range" id="days" min="60" max="200" step="1" value="136" />
+      </div>
+
+      <h3>其他</h3>
+      <div class="field">
+        <div class="row"><span>投流预算</span><b id="adBudgetLbl">0 万</b></div>
+        <input type="range" id="adBudget" min="0" max="100" step="5" value="0" />
+        <div class="hint">默认 0：纯自然流量</div>
+      </div>
+      <div class="field">
+        <div class="row"><span>外部 KOC 联动数</span><b id="kocCntLbl">0 个</b></div>
+        <input type="range" id="kocCnt" min="0" max="30" step="1" value="0" />
+        <div class="hint">路上联动的骑行/摩旅 KOC 数量</div>
+      </div>
+    </div>
+
+    <!-- 右侧：结果 -->
+    <div class="card">
+      <h2>🔥 100 万+ 曝光视频条数预测</h2>
+      <div class="hit-stats">
+        <div class="hit-stat">
+          <div class="lbl">≥ 100 万播放</div>
+          <div class="num" id="hit100">15</div>
+          <div class="unit">条</div>
+        </div>
+        <div class="hit-stat">
+          <div class="lbl">≥ 500 万播放</div>
+          <div class="num" id="hit500">6</div>
+          <div class="unit">条</div>
+        </div>
+        <div class="hit-stat">
+          <div class="lbl">≥ 1000 万（爆款）</div>
+          <div class="num" id="hit1000">3</div>
+          <div class="unit">条</div>
+        </div>
+        <div class="hit-stat">
+          <div class="lbl">≥ 3000 万（顶流）</div>
+          <div class="num" id="hit3000">1</div>
+          <div class="unit">条</div>
+        </div>
+      </div>
+
+      <h2>📈 全网曝光总览</h2>
+      <div class="big-stats">
+        <div class="big-stat primary">
+          <div class="lbl">全网总曝光</div>
+          <div class="num" id="totalExp">1.2 亿</div>
+          <div class="unit">人次</div>
+        </div>
+        <div class="big-stat">
+          <div class="lbl">短视频曝光</div>
+          <div class="num" id="videoExp">9500 万</div>
+          <div class="unit">含品牌联动</div>
+        </div>
+        <div class="big-stat">
+          <div class="lbl">直播曝光</div>
+          <div class="num" id="liveExp">800 万</div>
+          <div class="unit">UV 累计</div>
+        </div>
+        <div class="big-stat">
+          <div class="lbl">UGC + 媒体</div>
+          <div class="num" id="ugcExp">1700 万</div>
+          <div class="unit">外溢传播</div>
+        </div>
+      </div>
+
+      <h2>🎬 短视频曝光来源拆解</h2>
+      <table id="videoTable"></table>
+
+      <h2 style="margin-top:18px">📺 直播拆解</h2>
+      <table id="liveTable"></table>
+
+      <div class="footer-note">
+        <b>📌 模型说明：</b>
+        本预估考虑了 <b>赵一疯主号成长曲线</b>（4.2 万 → 战役期末粉丝）+
+        <b>小哈官方旗舰店和小哈智电双账号联动</b>（每条视频被转发可带来主号自然播放 30-50% 的额外曝光）+
+        <b>题材稀缺性溢价</b>（318/阿里/珠峰是抖音算法极偏好的内容）。
+        100 万+ 视频条数按"账号天花板 × 题材爆款概率 × 品牌联动加成"综合计算。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function num(n) {
+  if (n >= 1e8) return (n/1e8).toFixed(2) + ' 亿';
+  if (n >= 1e4) return (n/1e4).toFixed(0) + ' 万';
+  return n.toLocaleString();
+}
+
+// ========== 三档情景参数 ==========
+const scenarios = {
+  conservative: {
+    avgPlayMultiplier: 0.6,   // 平均播放整体折扣
+    hitRate100: 0.13,          // 60 条里破 100 万的比例
+    hitRate500: 0.05,
+    hitRate1000: 0.02,
+    hitRate3000: 0.005,
+    liveOnlineRate: 0.8,
+    ugcMultiplier: 0.6,
+  },
+  neutral: {
+    avgPlayMultiplier: 1.0,
+    hitRate100: 0.25,
+    hitRate500: 0.10,
+    hitRate1000: 0.05,
+    hitRate3000: 0.018,
+    liveOnlineRate: 1.0,
+    ugcMultiplier: 1.0,
+  },
+  optimistic: {
+    avgPlayMultiplier: 1.6,
+    hitRate100: 0.42,
+    hitRate500: 0.20,
+    hitRate1000: 0.10,
+    hitRate3000: 0.035,
+    liveOnlineRate: 1.4,
+    ugcMultiplier: 1.6,
+  },
+};
+let currentSc = 'neutral';
+
+function calc() {
+  // 读取参数
+  const dyFansStart = +document.getElementById('dyFans').value * 10000;
+  const dyFansEnd   = +document.getElementById('endFans').value * 10000;
+  const brandBoost  = document.getElementById('brandBoost').checked;
+  const brandCover  = +document.getElementById('brandCover').value / 100;
+  const videoCnt    = +document.getElementById('videoCnt').value;
+  const liveCnt     = +document.getElementById('liveCnt').value;
+  const days        = +document.getElementById('days').value;
+  const adBudget    = +document.getElementById('adBudget').value * 10000;
+  const kocCnt      = +document.getElementById('kocCnt').value;
+
+  // 标签
+  document.getElementById('dyFansLbl').textContent = (+document.getElementById('dyFans').value) + ' 万';
+  document.getElementById('endFansLbl').textContent = (+document.getElementById('endFans').value) + ' 万';
+  document.getElementById('brandCoverLbl').textContent = Math.round(brandCover * 100) + '%';
+  document.getElementById('videoCntLbl').textContent = videoCnt + ' 条';
+  document.getElementById('liveCntLbl').textContent = liveCnt + ' 场';
+  document.getElementById('daysLbl').textContent = days + ' 天';
+  document.getElementById('adBudgetLbl').textContent = (+document.getElementById('adBudget').value) + ' 万';
+  document.getElementById('kocCntLbl').textContent = kocCnt + ' 个';
+
+  const sc = scenarios[currentSc];
+
+  // ========== 单条视频平均播放（关键模型）==========
+  // 主号视频平均播放 = 战役周期内的"加权平均粉丝量" × 题材播放/粉比 × 情景系数
+  // 因为战役 136 天里粉丝是从 4.2 万长到 dyFansEnd，所以用 (start + end)/2 作为加权
+  const avgFans = (dyFansStart + dyFansEnd) / 2;
+  // 强题材 + 算法红利 + 新号倾斜，播放/粉比可以达到 8-15（普通账号是 0.5-2）
+  const playPerFan = 12 * sc.avgPlayMultiplier;
+  let avgPlay = avgFans * playPerFan;
+
+  // 品牌联动加成
+  let brandBoostFactor = 1.0;
+  if (brandBoost) {
+    brandBoostFactor = 1 + brandCover * 0.5; // 90% 覆盖时 +45%
+  }
+  const avgPlayWithBoost = avgPlay * brandBoostFactor;
+
+  // ========== 100 万+ 视频条数 ==========
+  // 平均播放越高，破百万的比例越高，用对数关系建模
+  const playFactor = Math.log10(avgPlayWithBoost / 1e6 + 1) + 1; // 平均 100 万时 factor ≈ 1.3
+
+  let r100  = sc.hitRate100  * playFactor;
+  let r500  = sc.hitRate500  * playFactor;
+  let r1000 = sc.hitRate1000 * playFactor;
+  let r3000 = sc.hitRate3000 * playFactor;
+
+  // KOC 联动加成
+  if (kocCnt > 0) {
+    const kocBoost = 1 + Math.min(kocCnt * 0.02, 0.4);
+    r100 *= kocBoost; r500 *= kocBoost; r1000 *= kocBoost; r3000 *= kocBoost;
+  }
+
+  // 上限保护（不能超过总条数）
+  r100  = Math.min(r100,  1);
+  r500  = Math.min(r500,  r100);
+  r1000 = Math.min(r1000, r500);
+  r3000 = Math.min(r3000, r1000);
+
+  const hit100  = Math.round(videoCnt * r100);
+  const hit500  = Math.round(videoCnt * r500);
+  const hit1000 = Math.round(videoCnt * r1000);
+  const hit3000 = Math.round(videoCnt * r3000);
+
+  document.getElementById('hit100').textContent  = hit100;
+  document.getElementById('hit500').textContent  = hit500;
+  document.getElementById('hit1000').textContent = hit1000;
+  document.getElementById('hit3000').textContent = hit3000;
+
+  // ========== 短视频总曝光 ==========
+  // 主号自然播放（用平均播放 × 条数，再做不爆款拉升）
+  const mainNatural = avgPlay * videoCnt;
+  // 品牌账号转发增量
+  const brandExtra = brandBoost ? avgPlay * videoCnt * brandCover * 0.5 : 0;
+  // 跨平台分发（快手 + 视频号 + 小红书 + B站，给主号一个 0.4 的总分发系数）
+  const crossPlatform = avgPlay * videoCnt * 0.4 * sc.avgPlayMultiplier;
+  // 爆款自带的额外溢出
+  const hitExtra = hit1000 * 1500e4 + hit3000 * 2e7; // 顶流追加
+  // KOC 联动
+  const kocExtra = kocCnt * 200e4;
+  // 投流
+  const adExtra = adBudget * 12;
+
+  const videoTotal = mainNatural + brandExtra + crossPlatform + hitExtra + kocExtra + adExtra;
+
+  // 视频拆解表
+  let videoRows = `
+    <tr><td>赵一疯抖音主号 ${videoCnt} 条原创</td><td class="num">${num(avgPlay)}/条</td><td class="num bar">${num(mainNatural)}<div class="bar-fill" style="width:${Math.min(100, mainNatural/2e8*100)}px"></div></td></tr>
+  `;
+  if (brandBoost) {
+    videoRows += `<tr><td>小哈旗舰店 / 小哈智电 转发联动 ×2</td><td class="num">${Math.round(brandCover*100)}% 覆盖</td><td class="num bar">+ ${num(brandExtra)}<div class="bar-fill" style="width:${Math.min(100, brandExtra/2e8*100)}px"></div></td></tr>`;
+  }
+  videoRows += `<tr><td>跨平台分发（快手/视频号/小红书/B站）</td><td class="num">同步</td><td class="num bar">+ ${num(crossPlatform)}<div class="bar-fill" style="width:${Math.min(100, crossPlatform/2e8*100)}px"></div></td></tr>`;
+  if (hit1000 + hit3000 > 0) {
+    videoRows += `<tr><td>爆款溢出（${hit1000} 条破千万 + ${hit3000} 条破三千万）</td><td class="num">额外</td><td class="num bar" style="color:#ff6b35">+ ${num(hitExtra)}<div class="bar-fill" style="width:${Math.min(100, hitExtra/2e8*100)}px"></div></td></tr>`;
+  }
+  if (kocCnt > 0) {
+    videoRows += `<tr><td>外部 KOC 联动（${kocCnt} 个）</td><td class="num">合拍</td><td class="num bar">+ ${num(kocExtra)}<div class="bar-fill" style="width:${Math.min(100, kocExtra/2e8*100)}px"></div></td></tr>`;
+  }
+  if (adBudget > 0) {
+    videoRows += `<tr><td>付费投流</td><td class="num">${(adBudget/10000)} 万</td><td class="num bar" style="color:#ff6b35">+ ${num(adExtra)}<div class="bar-fill" style="width:${Math.min(100, adExtra/2e8*100)}px"></div></td></tr>`;
+  }
+  videoRows += `<tr style="background:#1f2330;font-weight:700"><td>合计</td><td></td><td class="num bar" style="color:#ffb454">${num(videoTotal)}</td></tr>`;
+
+  document.getElementById('videoTable').innerHTML = `
+    <thead><tr><th>来源</th><th class="num">单条/参数</th><th class="num">累计曝光</th></tr></thead>
+    <tbody>${videoRows}</tbody>`;
+
+  // ========== 直播 ==========
+  const liveTypes = [
+    { name:'路上骑行直播', ratio:0.55, uvBase: 8000 },
+    { name:'酒店深度直播', ratio:0.30, uvBase: 50000 },
+    { name:'关键节点专场', ratio:0.15, uvBase: 200000 },
+  ];
+  // 品牌联动也会带来直播间引流
+  const liveMultiplier = (brandBoost ? 1.4 : 1.0) * sc.liveOnlineRate * (1 + Math.log10(avgFans/1e4)/3);
+
+  let liveTotal = 0;
+  let liveRows = '';
+  liveTypes.forEach(t => {
+    const cnt = Math.round(liveCnt * t.ratio);
+    const uv = t.uvBase * liveMultiplier;
+    const exp = cnt * uv;
+    liveTotal += exp;
+    liveRows += `<tr>
+      <td>${t.name}</td>
+      <td class="num">${cnt} 场</td>
+      <td class="num">${num(uv)}</td>
+      <td class="num bar">${num(exp)}<div class="bar-fill" style="width:${Math.min(100, exp/3000e4*100)}px"></div></td>
+    </tr>`;
+  });
+  liveRows += `<tr style="background:#1f2330;font-weight:700"><td>合计</td><td class="num">${liveCnt}</td><td></td><td class="num bar" style="color:#ffb454">${num(liveTotal)}</td></tr>`;
+  document.getElementById('liveTable').innerHTML = `
+    <thead><tr><th>类型</th><th class="num">场次</th><th class="num">平均UV</th><th class="num">累计曝光</th></tr></thead>
+    <tbody>${liveRows}</tbody>`;
+
+  // ========== UGC + 媒体 ==========
+  const ugcExp = (videoTotal * 0.15 + liveTotal * 0.6) * sc.ugcMultiplier;
+  const total = videoTotal + liveTotal + ugcExp;
+
+  document.getElementById('totalExp').textContent = num(total);
+  document.getElementById('videoExp').textContent = num(videoTotal);
+  document.getElementById('liveExp').textContent  = num(liveTotal);
+  document.getElementById('ugcExp').textContent   = num(ugcExp);
+}
+
+// 绑定事件
+document.querySelectorAll('input[type="range"], input[type="checkbox"]').forEach(el => {
+  el.addEventListener('input', calc);
+  el.addEventListener('change', calc);
+});
+
+// 情景切换
+document.querySelectorAll('.scenario-tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.scenario-tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSc = btn.dataset.sc;
+    const presets = {
+      conservative: { dyFans: 4.2, endFans: 20, brandCover: 70, videoCnt: 60, liveCnt: 36, adBudget: 0, kocCnt: 0 },
+      neutral:      { dyFans: 4.2, endFans: 40, brandCover: 90, videoCnt: 60, liveCnt: 36, adBudget: 0, kocCnt: 0 },
+      optimistic:   { dyFans: 4.2, endFans: 80, brandCover: 100, videoCnt: 60, liveCnt: 36, adBudget: 0, kocCnt: 5 },
+    };
+    Object.entries(presets[currentSc]).forEach(([k,v]) => {
+      document.getElementById(k).value = v;
+    });
+    document.getElementById('brandBoost').checked = true;
+    calc();
+  });
+});
+
+calc();
+</script>
+</body>
+</html>
